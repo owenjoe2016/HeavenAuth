@@ -61,7 +61,7 @@ export default function Dashboard() {
                 <th className="p-4 font-semibold text-gray-600">Key</th>
                 <th className="p-4 font-semibold text-gray-600">Creation date</th>
                 <th className="p-4 font-semibold text-gray-600">First login</th>
-                <th className="p-4 font-semibold text-gray-600">Deadline (days)</th>
+                <th className="p-4 font-semibold text-gray-600">Duration (days)</th>
                 <th className="p-4 font-semibold text-gray-600">Token</th>
                 <th className="p-4 font-semibold text-gray-600">Edit</th>
               </tr>
