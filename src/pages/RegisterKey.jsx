@@ -144,7 +144,7 @@ export default function RegisterKey() {
               onClick={handleSubmit}
               className="w-1/2 py-3 font-bold text-white bg-blue-600 rounded hover:bg-blue-700"
             >
-              Registration complete
+              Register
             </button>
           </div>
 
