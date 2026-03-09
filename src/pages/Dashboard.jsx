@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_URL = import.meta.env.VITE_API_URL ;
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -29,23 +29,92 @@ export default function Dashboard() {
   // Load key data
   const fetchKeys = async () => {
     if (!selectedGame) return;
-    const res = await axios.post(`${API_URL}/keys`, {
-      gameID: selectedGame,
-      page,
-      limit
-    });
-    setKeys(res.data.keys);
-  };
 
+    try {
+      const token = localStorage.getItem("adminToken");
+
+      const res = await axios.post(
+        `${API_URL}/keys`,
+        {
+          gameID: selectedGame,
+          page,
+          limit
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      setKeys(res.data.keys);
+
+    } catch (err) {
+
+      console.error("fetchKeys error:", err);
+
+      if (err.response) {
+
+        // 
+        if (err.response.status === 401 || err.response.status === 403) {
+          alert("Session expired. Please login again.");
+          localStorage.removeItem("adminToken");
+          navigate('/login');
+          
+        } else {
+          alert("Server error occurred.");
+        }
+
+      } else {
+        alert("Network error.");
+      }
+    }
+  };
+  
   useEffect(() => {
     fetchKeys();
   }, [selectedGame, page, limit]);
 
   const handleDelete = async (id) => {
-    if(confirm('Are you sure you want to delete it?')) {
-      await axios.post(`${API_URL}/deleteKey`, { id });
+
+    if (!confirm('Are you sure you want to delete it?')) return;
+
+    try {
+
+      const token = localStorage.getItem("adminToken");
+
+      await axios.post(
+        `${API_URL}/deleteKey`,
+        { id },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
       fetchKeys();
+
+    } catch (err) {
+
+      console.error("deleteKey error:", err);
+
+      if (err.response?.status === 401 || err.response?.status === 403) {
+
+        alert("Session expired. Please login again.");
+
+        localStorage.removeItem("adminToken");
+
+        navigate("/login");
+
+      } else {
+
+        alert("Failed to delete key.");
+
+      }
+
     }
+
   };
 
   return (

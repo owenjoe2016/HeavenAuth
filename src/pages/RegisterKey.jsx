@@ -32,17 +32,49 @@ export default function RegisterKey() {
   };
 
   const handleSubmit = async () => {
-    if (!form.key || !form.gameID) return alert("Please complete game selection and key generation.");
-    
+
+    if (!form.key || !form.gameID)
+      return alert("Please complete game selection and key generation.");
+
     try {
-      const res = await axios.post(`${API_URL}/registerKey`, form);
+
+      const token = localStorage.getItem("adminToken");
+
+      const res = await axios.post(
+        `${API_URL}/registerKey`,
+        form,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
       if (res.data.success) {
         alert("Registration successful!");
         navigate('/dashboard');
       }
+
     } catch (err) {
-      alert("Registration failed: " + err.message);
+
+      console.error("registerKey error:", err);
+
+      if (err.response?.status === 401 || err.response?.status === 403) {
+
+        alert("Session expired. Please login again.");
+
+        localStorage.removeItem("adminToken");
+
+        navigate("/login");
+
+      } else {
+
+        alert("Registration failed: " + (err.response?.data?.message || err.message));
+
+      }
+
     }
+
   };
 
   return (
