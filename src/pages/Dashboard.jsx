@@ -143,7 +143,7 @@ export default function Dashboard() {
                   <td className="p-4 text-sm text-blue-600">
                     {k.startDate ? new Date(k.startDate).toLocaleDateString() : '-'}
                   </td>
-                  <td className="p-4 text-sm">{k.duration}일</td>
+                  <td className="p-4 text-sm">{k.duration}days</td>
                   <td className="p-4 font-mono text-xs text-gray-500 truncate max-w-[100px]">{k.token}</td>
                   <td className="p-4">
                     <button 
