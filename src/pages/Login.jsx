@@ -43,7 +43,7 @@ export default function Login() {
               onChange={(e) => setForm({...form, userPasswd: e.target.value})}
             />
           </div>
-          <button type="submit" className="w-full py-3 font-bold text-white bg-blue-600 rounded hover:bg-blue-700 transition">
+          <button type="submit" className="w-full py-3 font-bold text-white bg-blue-600 rounded hover:bg-blue-700 transition shadow-lg">
             Log in
           </button>
         </form>
