@@ -14,6 +14,7 @@ export default function Login() {
       const res = await axios.post(`${API_URL}/login`, form);
       if (res.data.success) {
         localStorage.setItem('adminToken', res.data.token);
+        console.log("set token:",res.data.token);
         // 
         navigate('/dashboard');
       }
