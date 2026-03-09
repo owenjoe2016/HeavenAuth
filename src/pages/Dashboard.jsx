@@ -2,26 +2,71 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
-const API_URL = import.meta.env.VITE_API_URL ;
+const API_URL = import.meta.env.VITE_API_URL;
 
+// ----------------- ControlBar  -----------------
+const ControlBar = ({ games, selectedGame, setSelectedGame, limit, setLimit, page, setPage, navigate }) => (
+  <div className="flex flex-wrap items-center justify-between mb-4 p-4 bg-white rounded-lg shadow">
+    <div className="flex gap-4">
+      <select 
+        className="p-2 border rounded"
+        value={selectedGame}
+        onChange={(e) => setSelectedGame(e.target.value)}
+      >
+        {games.map(g => (
+          <option key={g._id} value={g._id}>{g.gameName}</option>
+        ))}
+      </select>
+
+      <select 
+        className="p-2 border rounded"
+        value={limit}
+        onChange={(e) => setLimit(Number(e.target.value))}
+      >
+        <option value={10}>10</option>
+        <option value={20}>20</option>
+        <option value={50}>50</option>
+      </select>
+    </div>
+
+    <div className="flex gap-4">
+      <div className="flex items-center gap-2">
+         <button onClick={() => setPage(p => Math.max(1, p-1))} className="px-3 py-1 bg-gray-200 rounded">Prev</button>
+         <span>Page {page}</span>
+         <button onClick={() => setPage(p => p+1)} className="px-3 py-1 bg-gray-200 rounded">Next</button>
+      </div>
+      <button 
+        onClick={() => navigate('/register')}
+        className="px-6 py-2 font-bold text-white bg-green-600 rounded hover:bg-green-700"
+      >
+        New...
+      </button>
+    </div>
+  </div>
+);
+
+// ----------------- Dashboard -----------------
 export default function Dashboard() {
   const navigate = useNavigate();
   const [keys, setKeys] = useState([]);
   const [games, setGames] = useState([]);
   
-  // Filter status
-  const [selectedGame, setSelectedGame] = useState(''); // ObjectID
+  const [selectedGame, setSelectedGame] = useState('');
   const [limit, setLimit] = useState(10);
   const [page, setPage] = useState(1);
 
-  // Load initial data (game list)
+  // Load game list
   useEffect(() => {
     const fetchGames = async () => {
-      const res = await axios.get(`${API_URL}/games`);
-      setGames(res.data);
-      // Select ARK by default (search by name and set ID)
-      const ark = res.data.find(g => g.gameName === 'ARK');
-      if (ark) setSelectedGame(ark._id);
+      try {
+        const res = await axios.get(`${API_URL}/games`);
+        setGames(res.data);
+        const ark = res.data.find(g => g.gameName === 'ARK');
+        if (ark) setSelectedGame(ark._id);
+      } catch (err) {
+        console.error("fetchGames error:", err);
+        alert("Failed to load games.");
+      }
     };
     fetchGames();
   }, []);
@@ -32,89 +77,54 @@ export default function Dashboard() {
 
     try {
       const token = localStorage.getItem("adminToken");
-
       const res = await axios.post(
         `${API_URL}/keys`,
-        {
-          gameID: selectedGame,
-          page,
-          limit
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
+        { gameID: selectedGame, page, limit },
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       setKeys(res.data.keys);
 
     } catch (err) {
-
       console.error("fetchKeys error:", err);
 
       if (err.response) {
-
-        // 
         if (err.response.status === 401 || err.response.status === 403) {
           alert("Session expired. Please login again.");
           localStorage.removeItem("adminToken");
           navigate('/login');
-          
         } else {
           alert("Server error occurred.");
         }
-
       } else {
         alert("Network error.");
       }
     }
   };
   
-  useEffect(() => {
-    fetchKeys();
-  }, [selectedGame, page, limit]);
+  useEffect(() => { fetchKeys(); }, [selectedGame, page, limit]);
 
   const handleDelete = async (id) => {
-
     if (!confirm('Are you sure you want to delete it?')) return;
 
     try {
-
       const token = localStorage.getItem("adminToken");
-
       await axios.post(
         `${API_URL}/deleteKey`,
         { id },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
-
       fetchKeys();
-
     } catch (err) {
-
       console.error("deleteKey error:", err);
-
       if (err.response?.status === 401 || err.response?.status === 403) {
-
         alert("Session expired. Please login again.");
-
         localStorage.removeItem("adminToken");
-
         navigate("/login");
-
       } else {
-
         alert("Failed to delete key.");
-
       }
-
     }
-
   };
 
   return (
@@ -122,7 +132,19 @@ export default function Dashboard() {
       <div className="max-w-6xl mx-auto">
         <h1 className="mb-8 text-3xl font-bold text-gray-800">Authentication Key Management (Dashboard)</h1>
         
-        {/*List area */}
+        {/* ControlBar top */}
+        <ControlBar 
+          games={games} 
+          selectedGame={selectedGame} 
+          setSelectedGame={setSelectedGame}
+          limit={limit} 
+          setLimit={setLimit}
+          page={page} 
+          setPage={setPage}
+          navigate={navigate}
+        />
+
+        {/* List area */}
         <div className="bg-white rounded-lg shadow overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead className="bg-gray-200">
@@ -140,9 +162,7 @@ export default function Dashboard() {
                 <tr key={k._id} className="border-b hover:bg-gray-50">
                   <td className="p-4 font-mono text-sm">{k.key}</td>
                   <td className="p-4 text-sm">{new Date(k.createDate).toLocaleDateString()}</td>
-                  <td className="p-4 text-sm text-blue-600">
-                    {k.startDate ? new Date(k.startDate).toLocaleDateString() : '-'}
-                  </td>
+                  <td className="p-4 text-sm text-blue-600">{k.startDate ? new Date(k.startDate).toLocaleDateString() : '-'}</td>
                   <td className="p-4 text-sm">{k.duration}days</td>
                   <td className="p-4 font-mono text-xs text-gray-500 truncate max-w-[100px]">{k.token}</td>
                   <td className="p-4">
@@ -159,44 +179,17 @@ export default function Dashboard() {
           </table>
         </div>
 
-        {/* Bottom control bar */}
-        <div className="flex flex-wrap items-center justify-between mt-6 p-4 bg-white rounded-lg shadow">
-          <div className="flex gap-4">
-            <select 
-              className="p-2 border rounded"
-              value={selectedGame}
-              onChange={(e) => setSelectedGame(e.target.value)}
-            >
-              {games.map(g => (
-                <option key={g._id} value={g._id}>{g.gameName}</option>
-              ))}
-            </select>
-
-            <select 
-              className="p-2 border rounded"
-              value={limit}
-              onChange={(e) => setLimit(Number(e.target.value))}
-            >
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-            </select>
-          </div>
-
-          <div className="flex gap-4">
-            <div className="flex items-center gap-2">
-               <button onClick={() => setPage(p => Math.max(1, p-1))} className="px-3 py-1 bg-gray-200 rounded">Prev</button>
-               <span>Page {page}</span>
-               <button onClick={() => setPage(p => p+1)} className="px-3 py-1 bg-gray-200 rounded">Next</button>
-            </div>
-            <button 
-              onClick={() => navigate('/register')}
-              className="px-6 py-2 font-bold text-white bg-green-600 rounded hover:bg-green-700"
-            >
-              New...
-            </button>
-          </div>
-        </div>
+        {/* ControlBar bottom */}
+        <ControlBar 
+          games={games} 
+          selectedGame={selectedGame} 
+          setSelectedGame={setSelectedGame}
+          limit={limit} 
+          setLimit={setLimit}
+          page={page} 
+          setPage={setPage}
+          navigate={navigate}
+        />
 
       </div>
     </div>
