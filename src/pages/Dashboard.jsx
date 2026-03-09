@@ -4,10 +4,11 @@ import { useNavigate } from 'react-router-dom';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-// ----------------- ControlBar  -----------------
-const ControlBar = ({ games, selectedGame, setSelectedGame, limit, setLimit, page, setPage, navigate }) => (
+// ----------------- ControlBar -----------------
+const ControlBar = ({ games, selectedGame, setSelectedGame, limit, setLimit, page, setPage, search, setSearch, navigate }) => (
   <div className="flex flex-wrap items-center justify-between mb-4 p-4 bg-white rounded-lg shadow">
-    <div className="flex gap-4">
+    <div className="flex gap-4 items-center">
+      {/* 게임 선택 */}
       <select 
         className="p-2 border rounded"
         value={selectedGame}
@@ -18,6 +19,7 @@ const ControlBar = ({ games, selectedGame, setSelectedGame, limit, setLimit, pag
         ))}
       </select>
 
+      {/* 페이지당 limit */}
       <select 
         className="p-2 border rounded"
         value={limit}
@@ -27,6 +29,15 @@ const ControlBar = ({ games, selectedGame, setSelectedGame, limit, setLimit, pag
         <option value={20}>20</option>
         <option value={50}>50</option>
       </select>
+
+      {/* 검색창 */}
+      <input
+        type="text"
+        className="p-2 border rounded"
+        placeholder="Search key..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
     </div>
 
     <div className="flex gap-4">
@@ -50,12 +61,13 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [keys, setKeys] = useState([]);
   const [games, setGames] = useState([]);
-  
+
   const [selectedGame, setSelectedGame] = useState('');
   const [limit, setLimit] = useState(10);
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
 
-  // Load game list
+  // ----------------- 게임 리스트 로드 -----------------
   useEffect(() => {
     const fetchGames = async () => {
       try {
@@ -71,7 +83,7 @@ export default function Dashboard() {
     fetchGames();
   }, []);
 
-  // Load key data
+  // -----------------  -----------------
   const fetchKeys = async () => {
     if (!selectedGame) return;
 
@@ -79,15 +91,12 @@ export default function Dashboard() {
       const token = localStorage.getItem("adminToken");
       const res = await axios.post(
         `${API_URL}/keys`,
-        { gameID: selectedGame, page, limit },
+        { gameID: selectedGame, page, limit,search },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-
       setKeys(res.data.keys);
-
     } catch (err) {
       console.error("fetchKeys error:", err);
-
       if (err.response) {
         if (err.response.status === 401 || err.response.status === 403) {
           alert("Session expired. Please login again.");
@@ -101,12 +110,12 @@ export default function Dashboard() {
       }
     }
   };
-  
-  useEffect(() => { fetchKeys(); }, [selectedGame, page, limit]);
 
+  useEffect(() => { fetchKeys(); }, [selectedGame, page, limit,search]);
+
+  // ----------------------------------
   const handleDelete = async (id) => {
     if (!confirm('Are you sure you want to delete it?')) return;
-
     try {
       const token = localStorage.getItem("adminToken");
       await axios.post(
@@ -127,11 +136,14 @@ export default function Dashboard() {
     }
   };
 
+  // ----------------- rendering -----------------
   return (
     <div className="min-h-screen p-8 bg-gray-100">
       <div className="max-w-6xl mx-auto">
-        <h1 className="mb-8 text-3xl font-bold text-gray-800">Authentication Key Management (Dashboard)</h1>
-        
+        <h1 className="mb-8 text-3xl font-bold text-gray-800">
+          Authentication Key Management
+        </h1>
+
         {/* ControlBar top */}
         <ControlBar 
           games={games} 
@@ -141,6 +153,8 @@ export default function Dashboard() {
           setLimit={setLimit}
           page={page} 
           setPage={setPage}
+          search={search}
+          setSearch={setSearch}
           navigate={navigate}
         />
 
@@ -158,23 +172,27 @@ export default function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {keys.map((k) => (
-                <tr key={k._id} className="border-b hover:bg-gray-50">
-                  <td className="p-4 font-mono text-sm">{k.key}</td>
-                  <td className="p-4 text-sm">{new Date(k.createDate).toLocaleDateString()}</td>
-                  <td className="p-4 text-sm text-blue-600">{k.startDate ? new Date(k.startDate).toLocaleDateString() : '-'}</td>
-                  <td className="p-4 text-sm">{k.duration}days</td>
-                  <td className="p-4 font-mono text-xs text-gray-500 truncate max-w-[100px]">{k.token}</td>
-                  <td className="p-4">
-                    <button 
-                      onClick={() => handleDelete(k._id)}
-                      className="px-3 py-1 text-xs text-white bg-red-500 rounded hover:bg-red-600"
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {keys
+                .filter(k => !search || k.key.includes(search))
+                .map(k => (
+                  <tr key={k._id} className="border-b hover:bg-gray-50">
+                    <td className="p-4 font-mono text-sm">{k.key}</td>
+                    <td className="p-4 text-sm">{new Date(k.createDate).toLocaleDateString()}</td>
+                    <td className="p-4 text-sm text-blue-600">
+                      {k.startDate ? new Date(k.startDate).toLocaleDateString() : '-'}
+                    </td>
+                    <td className="p-4 text-sm">{k.duration}days</td>
+                    <td className="p-4 font-mono text-xs text-gray-500 truncate max-w-[100px]">{k.token}</td>
+                    <td className="p-4">
+                      <button 
+                        onClick={() => handleDelete(k._id)}
+                        className="px-3 py-1 text-xs text-white bg-red-500 rounded hover:bg-red-600"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
@@ -188,6 +206,8 @@ export default function Dashboard() {
           setLimit={setLimit}
           page={page} 
           setPage={setPage}
+          search={search}
+          setSearch={setSearch}
           navigate={navigate}
         />
 

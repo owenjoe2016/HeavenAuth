@@ -80,7 +80,7 @@ export default function RegisterKey() {
   return (
     <div className="flex items-center justify-center h-screen bg-gray-100">
       <div className="w-full max-w-lg p-8 bg-white rounded-lg shadow-lg">
-        <h2 className="mb-6 text-2xl font-bold text-gray-800">Register a new key (Register)</h2>
+        <h2 className="mb-6 text-2xl font-bold text-gray-800">Register a new key</h2>
         
         <div className="space-y-6">
           {/* Game Selection*/}
