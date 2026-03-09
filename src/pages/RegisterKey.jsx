@@ -39,9 +39,7 @@ export default function RegisterKey() {
     try {
 
       const token = localStorage.getItem('adminToken');
-
-      console.log("get token:",token);
-
+     
       const res = await axios.post(
         `${API_URL}/registerKey`,
         form,
