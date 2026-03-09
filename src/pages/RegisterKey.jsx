@@ -76,7 +76,7 @@ export default function RegisterKey() {
               <option value={7}>1 week (7 days)</option>
               <option value={30}>1 month (30 days)</option>
               <option value={180}>6 months (180 days)</option>
-              <option value={365}>1년 (365일)</option>
+              <option value={365}>1 year (365 days)</option>
             </select>
           </div>
 
