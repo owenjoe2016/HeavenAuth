@@ -2,12 +2,14 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import RegisterKey from './pages/RegisterKey';
+import SystemManagement from './pages/SystemManagement';
 
 function App() {
   return (
     <Router>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/system" element={<SystemManagement />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/register" element={<ProtectedRoute><RegisterKey /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/login" />} />
@@ -16,7 +18,6 @@ function App() {
   );
 }
 
-// 
 const ProtectedRoute = ({ children }) => {
   const token = localStorage.getItem('adminToken');
   return token ? children : <Navigate to="/login" />;

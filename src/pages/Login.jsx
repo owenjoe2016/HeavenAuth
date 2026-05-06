@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -14,8 +14,6 @@ export default function Login() {
       const res = await axios.post(`${API_URL}/login`, form);
       if (res.data.success) {
         localStorage.setItem('adminToken', res.data.token);
-        
-        // 
         navigate('/dashboard');
       }
     } catch (err) {
@@ -48,6 +46,11 @@ export default function Login() {
             Log in
           </button>
         </form>
+        <div className="mt-6 text-center">
+          <Link to="/system" className="text-sm font-medium text-blue-400 hover:text-blue-300">
+            System Management
+          </Link>
+        </div>
       </div>
     </div>
   );

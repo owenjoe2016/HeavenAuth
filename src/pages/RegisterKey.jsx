@@ -10,8 +10,7 @@ export default function RegisterKey() {
   
   const [form, setForm] = useState({
     gameID: '',
-    key: '',
-    duration: 30 // Basic 30 days
+    duration: 30 // Default duration is 30 days.
   });
 
   useEffect(() => {
@@ -21,20 +20,10 @@ export default function RegisterKey() {
     });
   }, []);
 
-  // Generate a 32-character unique key (generated in Frontend)
-  const generateKey = () => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    let result = '';
-    for (let i = 0; i < 32; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    setForm(f => ({ ...f, key: result }));
-  };
-
   const handleSubmit = async () => {
 
-    if (!form.key || !form.gameID)
-      return alert("Please complete game selection and key generation.");
+    if (!form.gameID)
+      return alert("Please select a game.");
 
     try {
 
@@ -51,7 +40,7 @@ export default function RegisterKey() {
       );
 
       if (res.data.success) {
-        alert("Registration successful!");
+        alert(`Registration successful!\nGenerated key: ${res.data.key}`);
         navigate('/dashboard');
       }
 
@@ -110,26 +99,6 @@ export default function RegisterKey() {
               <option value={180}>6 months (180 days)</option>
               <option value={365}>1 year (365 days)</option>
             </select>
-          </div>
-
-          {/* Generate and display keys */}
-          <div>
-            <label className="block mb-2 text-sm font-bold text-gray-700">Authentication Key</label>
-            <div className="flex gap-2">
-              <input 
-                type="text" 
-                readOnly
-                className="w-full p-3 bg-gray-100 border rounded font-mono text-sm"
-                value={form.key}
-                placeholder="Please click Generate Key"
-              />
-              <button 
-                onClick={generateKey}
-                className="px-4 py-2 text-white bg-indigo-600 rounded hover:bg-indigo-700"
-              >
-                Generate Key
-              </button>
-            </div>
           </div>
 
           {/* Register button*/}
