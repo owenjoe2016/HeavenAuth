@@ -91,10 +91,10 @@ export default function GameManagement() {
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <h1 className="text-3xl font-bold text-gray-800">Game Management</h1>
           <div className="flex gap-3">
-            <Link className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700" to="/dashboard">
+            <Link className="px-4 py-2 font-semibold text-white bg-blue-600 rounded shadow hover:bg-blue-700" to="/dashboard">
               Key Management
             </Link>
-            <Link className="px-4 py-2 font-semibold text-white bg-slate-700 rounded hover:bg-slate-800" to="/statistics">
+            <Link className="px-4 py-2 font-semibold text-white bg-gray-900 rounded shadow hover:bg-black" to="/statistics">
               Statistics
             </Link>
           </div>
