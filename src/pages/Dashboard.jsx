@@ -182,11 +182,16 @@ export default function Dashboard() {
                 <option key={game._id} value={game._id}>{game.gameName}</option>
               ))}
             </select>
-            <Link className="px-4 py-2 font-semibold text-white bg-blue-600 rounded shadow hover:bg-blue-700" to="/games">
+            <Link
+              className="px-4 py-2 font-semibold text-white rounded shadow"
+              style={{ backgroundColor: '#1d4ed8', color: '#ffffff' }}
+              to="/games"
+            >
               Game
             </Link>
             <Link
-              className="px-4 py-2 font-semibold text-white bg-gray-900 rounded shadow hover:bg-black"
+              className="px-4 py-2 font-semibold text-white rounded shadow"
+              style={{ backgroundColor: '#111827', color: '#ffffff' }}
               to="/statistics"
               state={{ gameID: selectedGame }}
             >
