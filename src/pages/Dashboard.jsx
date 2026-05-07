@@ -9,6 +9,7 @@ const authHeaders = () => ({
 });
 
 const ControlBar = ({
+  selectedGame,
   limit,
   setLimit,
   page,
@@ -64,7 +65,7 @@ const ControlBar = ({
         </button>
       </div>
       <button
-        onClick={() => navigate('/register')}
+        onClick={() => navigate('/register', { state: { gameID: selectedGame } })}
         className="px-6 py-2 font-bold text-white bg-green-600 rounded hover:bg-green-700"
       >
         New...
@@ -191,6 +192,7 @@ export default function Dashboard() {
         </div>
 
         <ControlBar
+          selectedGame={selectedGame}
           limit={limit}
           setLimit={setLimit}
           page={page}
@@ -247,6 +249,7 @@ export default function Dashboard() {
         </div>
 
         <ControlBar
+          selectedGame={selectedGame}
           limit={limit}
           setLimit={setLimit}
           page={page}

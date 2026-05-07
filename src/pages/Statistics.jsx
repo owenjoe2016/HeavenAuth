@@ -35,7 +35,14 @@ export default function Statistics() {
   useEffect(() => {
     axios.get(`${API_URL}/games`).then(res => {
       setGames(res.data);
-      if (res.data.length > 0) {
+
+      const storedGame = localStorage.getItem('selectedGameID');
+      const storedExists = res.data.some(game => game._id === storedGame);
+
+      if (storedExists) {
+        setFilters(prev => ({ ...prev, gameID: storedGame }));
+      } else if (res.data.length > 0) {
+        localStorage.setItem('selectedGameID', res.data[0]._id);
         setFilters(prev => ({ ...prev, gameID: res.data[0]._id }));
       }
     });
@@ -72,7 +79,10 @@ export default function Statistics() {
             <select
               className="w-full p-3 border rounded"
               value={filters.gameID}
-              onChange={(e) => setFilters({ ...filters, gameID: e.target.value })}
+              onChange={(e) => {
+                localStorage.setItem('selectedGameID', e.target.value);
+                setFilters({ ...filters, gameID: e.target.value });
+              }}
             >
               {games.map(game => (
                 <option key={game._id} value={game._id}>{game.gameName}</option>

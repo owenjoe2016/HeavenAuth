@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -18,6 +18,7 @@ const durationOptions = [
 
 export default function RegisterKey() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [games, setGames] = useState([]);
   const [generatedKeys, setGeneratedKeys] = useState([]);
   const [form, setForm] = useState({
@@ -29,10 +30,15 @@ export default function RegisterKey() {
   useEffect(() => {
     axios.get(`${API_URL}/games`).then(res => {
       setGames(res.data);
+      const routeGame = location.state?.gameID;
       const storedGame = localStorage.getItem('selectedGameID');
+      const routeExists = res.data.some(game => game._id === routeGame);
       const storedExists = res.data.some(game => game._id === storedGame);
 
-      if (storedExists) {
+      if (routeExists) {
+        localStorage.setItem('selectedGameID', routeGame);
+        setForm(f => ({ ...f, gameID: routeGame }));
+      } else if (storedExists) {
         setForm(f => ({ ...f, gameID: storedGame }));
       } else if (res.data.length > 0) {
         localStorage.setItem('selectedGameID', res.data[0]._id);
