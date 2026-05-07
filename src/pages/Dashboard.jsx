@@ -83,8 +83,6 @@ export default function Dashboard() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [total, setTotal] = useState(0);
-  const [selectedKey, setSelectedKey] = useState(null);
-  const [histories, setHistories] = useState([]);
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
@@ -126,10 +124,6 @@ export default function Dashboard() {
       );
       setKeys(res.data.keys);
       setTotal(res.data.total || 0);
-      if (selectedKey && !res.data.keys.some(item => item._id === selectedKey._id)) {
-        setSelectedKey(null);
-        setHistories([]);
-      }
     } catch (err) {
       console.error("fetchKeys error:", err);
       if (err.response?.status === 401 || err.response?.status === 403) {
@@ -161,38 +155,6 @@ export default function Dashboard() {
       } else {
         alert("Failed to delete key.");
       }
-    }
-  };
-
-  const fetchKeyHistory = async (keyData) => {
-    try {
-      setSelectedKey(keyData);
-      const res = await axios.post(
-        `${API_URL}/keyHistory`,
-        { keyID: keyData._id },
-        authHeaders()
-      );
-      setHistories(res.data.histories || []);
-    } catch (err) {
-      console.error("fetchKeyHistory error:", err);
-      alert(err.response?.data?.message || "Failed to load key history.");
-    }
-  };
-
-  const clearKeyHistory = async () => {
-    if (!selectedKey) return;
-    if (!confirm("Are you sure you want to clear all history for this key?")) return;
-
-    try {
-      await axios.post(
-        `${API_URL}/clearKeyHistory`,
-        { keyID: selectedKey._id },
-        authHeaders()
-      );
-      setHistories([]);
-    } catch (err) {
-      console.error("clearKeyHistory error:", err);
-      alert(err.response?.data?.message || "Failed to clear key history.");
     }
   };
 
@@ -245,51 +207,6 @@ export default function Dashboard() {
           totalPages={totalPages}
         />
 
-        {selectedKey && (
-          <div className="p-4 mb-4 bg-white rounded-lg shadow">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div>
-                <h2 className="text-xl font-bold text-gray-800">Key History</h2>
-                <p className="font-mono text-sm text-gray-600">{selectedKey.key}</p>
-              </div>
-              <button
-                onClick={clearKeyHistory}
-                className="px-4 py-2 font-bold text-white bg-red-600 rounded hover:bg-red-700"
-              >
-                Clear History
-              </button>
-            </div>
-
-            <div className="overflow-hidden border rounded">
-              <table className="w-full text-left border-collapse">
-                <thead className="bg-gray-100">
-                  <tr>
-                    <th className="p-3 font-semibold text-gray-600">Login time</th>
-                    <th className="p-3 font-semibold text-gray-600">Last check time</th>
-                    <th className="p-3 font-semibold text-gray-600">Token</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {histories.map(history => (
-                    <tr key={history._id} className="border-t">
-                      <td className="p-3 text-sm">{new Date(history.loginTime).toLocaleString()}</td>
-                      <td className="p-3 text-sm">{new Date(history.lastCheckTime).toLocaleString()}</td>
-                      <td className="p-3 font-mono text-xs text-gray-600 break-all">{history.token}</td>
-                    </tr>
-                  ))}
-                  {histories.length === 0 && (
-                    <tr>
-                      <td colSpan={3} className="p-5 text-sm text-center text-gray-500">
-                        No history found for this key.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
         <div className="overflow-hidden bg-white rounded-lg shadow">
           <table className="w-full text-left border-collapse">
             <thead className="bg-gray-200">
@@ -308,7 +225,7 @@ export default function Dashboard() {
                 <tr key={k._id} className="border-b hover:bg-gray-50">
                   <td className="p-4">
                     <button
-                      onClick={() => fetchKeyHistory(k)}
+                      onClick={() => navigate(`/key-history/${k._id}`, { state: { key: k.key, gameID: selectedGame } })}
                       className="font-mono text-sm text-blue-600 hover:text-blue-800 hover:underline"
                     >
                       {k.key}
