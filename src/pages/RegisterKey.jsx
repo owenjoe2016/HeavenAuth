@@ -151,13 +151,13 @@ export default function RegisterKey() {
           <div className="flex gap-4 mt-8">
             <button
               onClick={() => navigate('/dashboard')}
-              className="w-1/2 py-3 font-bold text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
+              className="w-1/2 py-3 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700"
             >
               Cancel
             </button>
             <button
               onClick={handleSubmit}
-              className="w-1/2 py-3 font-bold text-white bg-blue-600 rounded hover:bg-blue-700"
+              className="w-1/2 py-3 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700"
             >
               Generate
             </button>

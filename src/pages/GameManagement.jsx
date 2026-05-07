@@ -133,11 +133,11 @@ export default function GameManagement() {
           </div>
 
           <div className="flex gap-3 mt-5">
-            <button className="px-5 py-2 font-bold text-white bg-green-600 rounded hover:bg-green-700">
+            <button className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700">
               {editingId ? 'Update Game' : 'Add Game'}
             </button>
             {editingId && (
-              <button type="button" onClick={resetForm} className="px-5 py-2 font-bold text-gray-700 bg-gray-200 rounded hover:bg-gray-300">
+              <button type="button" onClick={resetForm} className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700">
                 Cancel Edit
               </button>
             )}
@@ -164,10 +164,10 @@ export default function GameManagement() {
                   ))}
                   <td className="p-4">
                     <div className="flex gap-2">
-                      <button onClick={() => handleEdit(game)} className="px-3 py-1 text-xs text-white bg-blue-500 rounded hover:bg-blue-600">
+                      <button onClick={() => handleEdit(game)} className="px-3 py-1 text-xs font-semibold text-white bg-blue-600 rounded hover:bg-blue-700">
                         Edit
                       </button>
-                      <button onClick={() => handleDelete(game._id)} className="px-3 py-1 text-xs text-white bg-red-500 rounded hover:bg-red-600">
+                      <button onClick={() => handleDelete(game._id)} className="px-3 py-1 text-xs font-semibold text-white bg-red-600 rounded hover:bg-red-700">
                         Delete
                       </button>
                     </div>

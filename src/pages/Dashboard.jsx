@@ -51,7 +51,7 @@ const ControlBar = ({
         <button
           onClick={() => setPage(p => Math.max(1, p - 1))}
           disabled={page <= 1}
-          className="px-3 py-1 bg-gray-200 rounded disabled:cursor-not-allowed disabled:opacity-50"
+          className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Prev
         </button>
@@ -59,14 +59,14 @@ const ControlBar = ({
         <button
           onClick={() => setPage(p => Math.min(totalPages, p + 1))}
           disabled={page >= totalPages}
-          className="px-3 py-1 bg-gray-200 rounded disabled:cursor-not-allowed disabled:opacity-50"
+          className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Next
         </button>
       </div>
       <button
         onClick={() => navigate('/register', { state: { gameID: selectedGame } })}
-        className="px-6 py-2 font-bold text-white bg-green-600 rounded hover:bg-green-700"
+        className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700"
       >
         New...
       </button>
@@ -244,7 +244,7 @@ export default function Dashboard() {
                   <td className="p-4">
                     <button
                       onClick={() => handleDelete(k._id)}
-                      className="px-3 py-1 text-xs text-white bg-red-500 rounded hover:bg-red-600"
+                      className="px-3 py-1 text-xs font-semibold text-white bg-red-600 rounded hover:bg-red-700"
                     >
                       Delete
                     </button>
