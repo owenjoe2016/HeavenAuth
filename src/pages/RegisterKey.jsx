@@ -29,7 +29,15 @@ export default function RegisterKey() {
   useEffect(() => {
     axios.get(`${API_URL}/games`).then(res => {
       setGames(res.data);
-      if (res.data.length > 0) setForm(f => ({ ...f, gameID: res.data[0]._id }));
+      const storedGame = localStorage.getItem('selectedGameID');
+      const storedExists = res.data.some(game => game._id === storedGame);
+
+      if (storedExists) {
+        setForm(f => ({ ...f, gameID: storedGame }));
+      } else if (res.data.length > 0) {
+        localStorage.setItem('selectedGameID', res.data[0]._id);
+        setForm(f => ({ ...f, gameID: res.data[0]._id }));
+      }
     });
   }, []);
 
@@ -88,7 +96,10 @@ export default function RegisterKey() {
             <select
               className="w-full p-3 border rounded"
               value={form.gameID}
-              onChange={(e) => setForm({ ...form, gameID: e.target.value })}
+              onChange={(e) => {
+                localStorage.setItem('selectedGameID', e.target.value);
+                setForm({ ...form, gameID: e.target.value });
+              }}
             >
               {games.map(g => (
                 <option key={g._id} value={g._id}>{g.gameName}</option>

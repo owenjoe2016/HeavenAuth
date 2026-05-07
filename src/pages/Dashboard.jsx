@@ -9,9 +9,6 @@ const authHeaders = () => ({
 });
 
 const ControlBar = ({
-  games,
-  selectedGame,
-  setSelectedGame,
   limit,
   setLimit,
   page,
@@ -23,19 +20,6 @@ const ControlBar = ({
 }) => (
   <div className="flex flex-wrap items-center justify-between gap-4 p-4 mb-4 bg-white rounded-lg shadow">
     <div className="flex flex-wrap items-center gap-4">
-      <select
-        className="p-2 border rounded"
-        value={selectedGame}
-        onChange={(e) => {
-          setSelectedGame(e.target.value);
-          setPage(1);
-        }}
-      >
-        {games.map(g => (
-          <option key={g._id} value={g._id}>{g.gameName}</option>
-        ))}
-      </select>
-
       <select
         className="p-2 border rounded"
         value={limit}
@@ -106,11 +90,18 @@ export default function Dashboard() {
       try {
         const res = await axios.get(`${API_URL}/games`);
         setGames(res.data);
+        const storedGame = localStorage.getItem('selectedGameID');
+        const storedExists = res.data.some(game => game._id === storedGame);
         const ark = res.data.find(g => g.gameName === 'ARK');
-        if (ark) {
+
+        if (storedExists) {
+          setSelectedGame(storedGame);
+        } else if (ark) {
           setSelectedGame(ark._id);
+          localStorage.setItem('selectedGameID', ark._id);
         } else if (res.data.length > 0) {
           setSelectedGame(res.data[0]._id);
+          localStorage.setItem('selectedGameID', res.data[0]._id);
         }
       } catch (err) {
         console.error("fetchGames error:", err);
@@ -166,6 +157,13 @@ export default function Dashboard() {
     }
   };
 
+  const handleGameChange = (gameID) => {
+    setSelectedGame(gameID);
+    localStorage.setItem('selectedGameID', gameID);
+    setPage(1);
+    setSearch('');
+  };
+
   return (
     <div className="min-h-screen p-8 bg-gray-100">
       <div className="max-w-6xl mx-auto">
@@ -174,6 +172,15 @@ export default function Dashboard() {
             Authentication Key Management
           </h1>
           <div className="flex gap-3">
+            <select
+              className="px-3 py-2 font-semibold bg-white border rounded"
+              value={selectedGame}
+              onChange={(e) => handleGameChange(e.target.value)}
+            >
+              {games.map(game => (
+                <option key={game._id} value={game._id}>{game.gameName}</option>
+              ))}
+            </select>
             <Link className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700" to="/games">
               Game
             </Link>
@@ -184,9 +191,6 @@ export default function Dashboard() {
         </div>
 
         <ControlBar
-          games={games}
-          selectedGame={selectedGame}
-          setSelectedGame={setSelectedGame}
           limit={limit}
           setLimit={setLimit}
           page={page}
@@ -243,9 +247,6 @@ export default function Dashboard() {
         </div>
 
         <ControlBar
-          games={games}
-          selectedGame={selectedGame}
-          setSelectedGame={setSelectedGame}
           limit={limit}
           setLimit={setLimit}
           page={page}
