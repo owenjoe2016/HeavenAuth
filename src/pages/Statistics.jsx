@@ -77,15 +77,13 @@ export default function Statistics() {
           <h1 className="text-3xl font-bold text-gray-800">Statistics</h1>
           <div className="flex gap-3">
             <Link
-              className="px-4 py-2 font-semibold text-white rounded shadow"
-              style={{ backgroundColor: '#1d4ed8', color: '#ffffff' }}
+              className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700"
               to="/dashboard"
             >
               Key Management
             </Link>
             <Link
-              className="px-4 py-2 font-semibold text-white rounded shadow"
-              style={{ backgroundColor: '#111827', color: '#ffffff' }}
+              className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700"
               to="/games"
             >
               Game
