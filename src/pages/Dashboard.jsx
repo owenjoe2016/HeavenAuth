@@ -1,52 +1,85 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-// ----------------- ControlBar -----------------
-const ControlBar = ({ games, selectedGame, setSelectedGame, limit, setLimit, page, setPage, search, setSearch, navigate }) => (
-  <div className="flex flex-wrap items-center justify-between mb-4 p-4 bg-white rounded-lg shadow">
-    <div className="flex gap-4 items-center">
-      {/* 게임 선택 */}
-      <select 
+const authHeaders = () => ({
+  headers: { Authorization: `Bearer ${localStorage.getItem("adminToken")}` }
+});
+
+const ControlBar = ({
+  games,
+  selectedGame,
+  setSelectedGame,
+  limit,
+  setLimit,
+  page,
+  setPage,
+  search,
+  setSearch,
+  navigate,
+  totalPages
+}) => (
+  <div className="flex flex-wrap items-center justify-between gap-4 p-4 mb-4 bg-white rounded-lg shadow">
+    <div className="flex flex-wrap items-center gap-4">
+      <select
         className="p-2 border rounded"
         value={selectedGame}
-        onChange={(e) => setSelectedGame(e.target.value)}
+        onChange={(e) => {
+          setSelectedGame(e.target.value);
+          setPage(1);
+        }}
       >
         {games.map(g => (
           <option key={g._id} value={g._id}>{g.gameName}</option>
         ))}
       </select>
 
-      {/* 페이지당 limit */}
-      <select 
+      <select
         className="p-2 border rounded"
         value={limit}
-        onChange={(e) => setLimit(Number(e.target.value))}
+        onChange={(e) => {
+          setLimit(Number(e.target.value));
+          setPage(1);
+        }}
       >
         <option value={10}>10</option>
         <option value={20}>20</option>
         <option value={50}>50</option>
       </select>
 
-      {/* 검색창 */}
       <input
         type="text"
         className="p-2 border rounded"
         placeholder="Search key..."
         value={search}
-        onChange={(e) => setSearch(e.target.value)}
+        onChange={(e) => {
+          setSearch(e.target.value);
+          setPage(1);
+        }}
       />
     </div>
 
-    <div className="flex gap-4">
+    <div className="flex flex-wrap gap-4">
       <div className="flex items-center gap-2">
-         <button onClick={() => setPage(p => Math.max(1, p-1))} className="px-3 py-1 bg-gray-200 rounded">Prev</button>
-         <span>Page {page}</span>
-         <button onClick={() => setPage(p => p+1)} className="px-3 py-1 bg-gray-200 rounded">Next</button>
+        <button
+          onClick={() => setPage(p => Math.max(1, p - 1))}
+          disabled={page <= 1}
+          className="px-3 py-1 bg-gray-200 rounded disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Prev
+        </button>
+        <span>Page {page} / {totalPages}</span>
+        <button
+          onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+          disabled={page >= totalPages}
+          className="px-3 py-1 bg-gray-200 rounded disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Next
+        </button>
       </div>
-      <button 
+      <button
         onClick={() => navigate('/register')}
         className="px-6 py-2 font-bold text-white bg-green-600 rounded hover:bg-green-700"
       >
@@ -56,73 +89,70 @@ const ControlBar = ({ games, selectedGame, setSelectedGame, limit, setLimit, pag
   </div>
 );
 
-// ----------------- Dashboard -----------------
 export default function Dashboard() {
   const navigate = useNavigate();
   const [keys, setKeys] = useState([]);
   const [games, setGames] = useState([]);
-
   const [selectedGame, setSelectedGame] = useState('');
   const [limit, setLimit] = useState(10);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [total, setTotal] = useState(0);
 
-  // ----------------- 게임 리스트 로드 -----------------
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+
   useEffect(() => {
     const fetchGames = async () => {
       try {
         const res = await axios.get(`${API_URL}/games`);
         setGames(res.data);
         const ark = res.data.find(g => g.gameName === 'ARK');
-        if (ark) setSelectedGame(ark._id);
+        if (ark) {
+          setSelectedGame(ark._id);
+        } else if (res.data.length > 0) {
+          setSelectedGame(res.data[0]._id);
+        }
       } catch (err) {
         console.error("fetchGames error:", err);
         alert("Failed to load games.");
       }
     };
+
     fetchGames();
   }, []);
 
-  // -----------------  -----------------
   const fetchKeys = async () => {
     if (!selectedGame) return;
 
     try {
-      const token = localStorage.getItem("adminToken");
       const res = await axios.post(
         `${API_URL}/keys`,
-        { gameID: selectedGame, page, limit,search },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { gameID: selectedGame, page, limit, search },
+        authHeaders()
       );
       setKeys(res.data.keys);
+      setTotal(res.data.total || 0);
     } catch (err) {
       console.error("fetchKeys error:", err);
-      if (err.response) {
-        if (err.response.status === 401 || err.response.status === 403) {
-          alert("Session expired. Please login again.");
-          localStorage.removeItem("adminToken");
-          navigate('/login');
-        } else {
-          alert("Server error occurred.");
-        }
+      if (err.response?.status === 401 || err.response?.status === 403) {
+        alert("Session expired. Please login again.");
+        localStorage.removeItem("adminToken");
+        navigate('/login');
       } else {
-        alert("Network error.");
+        alert(err.response ? "Server error occurred." : "Network error.");
       }
     }
   };
 
-  useEffect(() => { fetchKeys(); }, [selectedGame, page, limit,search]);
+  useEffect(() => {
+    fetchKeys();
+  }, [selectedGame, page, limit, search]);
 
-  // ----------------------------------
   const handleDelete = async (id) => {
     if (!confirm('Are you sure you want to delete it?')) return;
+
     try {
-      const token = localStorage.getItem("adminToken");
-      await axios.post(
-        `${API_URL}/deleteKey`,
-        { id },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      await axios.post(`${API_URL}/deleteKey`, { id }, authHeaders());
       fetchKeys();
     } catch (err) {
       console.error("deleteKey error:", err);
@@ -136,81 +166,95 @@ export default function Dashboard() {
     }
   };
 
-  // ----------------- rendering -----------------
   return (
     <div className="min-h-screen p-8 bg-gray-100">
       <div className="max-w-6xl mx-auto">
-        <h1 className="mb-8 text-3xl font-bold text-gray-800">
-          Authentication Key Management
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <h1 className="text-3xl font-bold text-gray-800">
+            Authentication Key Management
+          </h1>
+          <div className="flex gap-3">
+            <Link className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700" to="/games">
+              Game
+            </Link>
+            <Link className="px-4 py-2 font-semibold text-white bg-slate-700 rounded hover:bg-slate-800" to="/statistics">
+              Statistics
+            </Link>
+          </div>
+        </div>
 
-        {/* ControlBar top */}
-        <ControlBar 
-          games={games} 
-          selectedGame={selectedGame} 
+        <ControlBar
+          games={games}
+          selectedGame={selectedGame}
           setSelectedGame={setSelectedGame}
-          limit={limit} 
+          limit={limit}
           setLimit={setLimit}
-          page={page} 
+          page={page}
           setPage={setPage}
           search={search}
           setSearch={setSearch}
           navigate={navigate}
+          totalPages={totalPages}
         />
 
-        {/* List area */}
-        <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="overflow-hidden bg-white rounded-lg shadow">
           <table className="w-full text-left border-collapse">
             <thead className="bg-gray-200">
               <tr>
                 <th className="p-4 font-semibold text-gray-600">Key</th>
                 <th className="p-4 font-semibold text-gray-600">Creation date</th>
                 <th className="p-4 font-semibold text-gray-600">First login</th>
-                <th className="p-4 font-semibold text-gray-600">Duration (days)</th>
+                <th className="p-4 font-semibold text-gray-600">Duration</th>
+                <th className="p-4 font-semibold text-gray-600">Price</th>
                 <th className="p-4 font-semibold text-gray-600">Token</th>
                 <th className="p-4 font-semibold text-gray-600">Edit</th>
               </tr>
             </thead>
             <tbody>
-              {keys
-                .filter(k => !search || k.key.includes(search))
-                .map(k => (
-                  <tr key={k._id} className="border-b hover:bg-gray-50">
-                    <td className="p-4 font-mono text-sm">{k.key}</td>
-                    <td className="p-4 text-sm">{new Date(k.createDate).toLocaleDateString()}</td>
-                    <td className="p-4 text-sm text-blue-600">
-                      {k.startDate ? new Date(k.startDate).toLocaleDateString() : '-'}
-                    </td>
-                    <td className="p-4 text-sm">{k.duration}days</td>
-                    <td className="p-4 font-mono text-xs text-gray-500 truncate max-w-[100px]">{k.token}</td>
-                    <td className="p-4">
-                      <button 
-                        onClick={() => handleDelete(k._id)}
-                        className="px-3 py-1 text-xs text-white bg-red-500 rounded hover:bg-red-600"
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+              {keys.map(k => (
+                <tr key={k._id} className="border-b hover:bg-gray-50">
+                  <td className="p-4 font-mono text-sm">{k.key}</td>
+                  <td className="p-4 text-sm">{new Date(k.createDate).toLocaleDateString()}</td>
+                  <td className="p-4 text-sm text-blue-600">
+                    {k.startDate ? new Date(k.startDate).toLocaleDateString() : '-'}
+                  </td>
+                  <td className="p-4 text-sm">{k.duration} days</td>
+                  <td className="p-4 text-sm">{Number(k.price || 0).toFixed(2)}</td>
+                  <td className="p-4 font-mono text-xs text-gray-500 truncate max-w-[100px]">{k.token}</td>
+                  <td className="p-4">
+                    <button
+                      onClick={() => handleDelete(k._id)}
+                      className="px-3 py-1 text-xs text-white bg-red-500 rounded hover:bg-red-600"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {keys.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="p-6 text-sm text-center text-gray-500">
+                    No keys found.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
 
-        {/* ControlBar bottom */}
-        <ControlBar 
-          games={games} 
-          selectedGame={selectedGame} 
+        <ControlBar
+          games={games}
+          selectedGame={selectedGame}
           setSelectedGame={setSelectedGame}
-          limit={limit} 
+          limit={limit}
           setLimit={setLimit}
-          page={page} 
+          page={page}
           setPage={setPage}
           search={search}
           setSearch={setSearch}
           navigate={navigate}
+          totalPages={totalPages}
         />
-
       </div>
     </div>
   );
