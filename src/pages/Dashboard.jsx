@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -182,19 +182,18 @@ export default function Dashboard() {
                 <option key={game._id} value={game._id}>{game.gameName}</option>
               ))}
             </select>
-            <Link
+            <button
               className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700"
-              to="/games"
+              onClick={() => navigate('/games')}
             >
               Game
-            </Link>
-            <Link
+            </button>
+            <button
               className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700"
-              to="/statistics"
-              state={{ gameID: selectedGame }}
+              onClick={() => navigate('/statistics', { state: { gameID: selectedGame } })}
             >
               Statistics
-            </Link>
+            </button>
           </div>
         </div>
 

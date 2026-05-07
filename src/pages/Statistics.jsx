@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -29,6 +29,7 @@ const getDefaultRange = () => {
 
 export default function Statistics() {
   const location = useLocation();
+  const navigate = useNavigate();
   const defaultRange = useMemo(() => getDefaultRange(), []);
   const [games, setGames] = useState([]);
   const [filters, setFilters] = useState({
@@ -76,18 +77,18 @@ export default function Statistics() {
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <h1 className="text-3xl font-bold text-gray-800">Statistics</h1>
           <div className="flex gap-3">
-            <Link
+            <button
               className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700"
-              to="/dashboard"
+              onClick={() => navigate('/dashboard')}
             >
               Key Management
-            </Link>
-            <Link
+            </button>
+            <button
               className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700"
-              to="/games"
+              onClick={() => navigate('/games')}
             >
               Game
-            </Link>
+            </button>
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -26,6 +26,7 @@ const priceInputs = [
 ];
 
 export default function GameManagement() {
+  const navigate = useNavigate();
   const [games, setGames] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState('');
@@ -91,18 +92,18 @@ export default function GameManagement() {
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <h1 className="text-3xl font-bold text-gray-800">Game Management</h1>
           <div className="flex gap-3">
-            <Link
+            <button
               className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700"
-              to="/dashboard"
+              onClick={() => navigate('/dashboard')}
             >
               Key Management
-            </Link>
-            <Link
+            </button>
+            <button
               className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700"
-              to="/statistics"
+              onClick={() => navigate('/statistics')}
             >
               Statistics
-            </Link>
+            </button>
           </div>
         </div>
 
