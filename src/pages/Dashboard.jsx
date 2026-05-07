@@ -185,7 +185,11 @@ export default function Dashboard() {
             <Link className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700" to="/games">
               Game
             </Link>
-            <Link className="px-4 py-2 font-semibold text-white bg-slate-700 rounded hover:bg-slate-800" to="/statistics">
+            <Link
+              className="px-4 py-2 font-semibold text-white bg-slate-700 rounded hover:bg-slate-800"
+              to="/statistics"
+              state={{ gameID: selectedGame }}
+            >
               Statistics
             </Link>
           </div>

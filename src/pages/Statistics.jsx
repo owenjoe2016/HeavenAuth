@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -22,6 +22,7 @@ const getDefaultRange = () => {
 };
 
 export default function Statistics() {
+  const location = useLocation();
   const defaultRange = useMemo(() => getDefaultRange(), []);
   const [games, setGames] = useState([]);
   const [filters, setFilters] = useState({
@@ -36,10 +37,15 @@ export default function Statistics() {
     axios.get(`${API_URL}/games`).then(res => {
       setGames(res.data);
 
+      const routeGame = location.state?.gameID;
       const storedGame = localStorage.getItem('selectedGameID');
+      const routeExists = res.data.some(game => game._id === routeGame);
       const storedExists = res.data.some(game => game._id === storedGame);
 
-      if (storedExists) {
+      if (routeExists) {
+        localStorage.setItem('selectedGameID', routeGame);
+        setFilters(prev => ({ ...prev, gameID: routeGame }));
+      } else if (storedExists) {
         setFilters(prev => ({ ...prev, gameID: storedGame }));
       } else if (res.data.length > 0) {
         localStorage.setItem('selectedGameID', res.data[0]._id);
