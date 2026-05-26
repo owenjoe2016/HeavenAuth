@@ -100,6 +100,12 @@ export default function GameManagement() {
             </button>
             <button
               className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700"
+              onClick={() => navigate('/files')}
+            >
+              Files
+            </button>
+            <button
+              className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700"
               onClick={() => navigate('/statistics')}
             >
               Statistics
