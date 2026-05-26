@@ -111,7 +111,9 @@ export default function FileManagement() {
       });
 
       updateForm(type, emptyForm);
-      setMessage('Upload completed and version information was updated.');
+      setMessage(programs.find((program) => program.type === type)?.managesVersion
+        ? 'Upload completed and version information was updated.'
+        : 'Upload completed.');
       await fetchPrograms();
     } catch (err) {
       if (!handleAuthError(err)) {
