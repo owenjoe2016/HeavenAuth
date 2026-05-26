@@ -111,7 +111,7 @@ export default function FileManagement() {
       });
 
       updateForm(type, emptyForm);
-      setMessage(type === 'loader' ? 'Upload completed and version information was updated.' : 'Upload completed.');
+      setMessage('Upload completed and version information was updated.');
       await fetchPrograms();
     } catch (err) {
       if (!handleAuthError(err)) {
