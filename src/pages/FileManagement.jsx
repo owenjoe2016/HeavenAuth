@@ -72,7 +72,7 @@ export default function FileManagement() {
   const handleUpload = async (type) => {
     const form = forms[type] || emptyForm;
 
-    if (!form.version.trim()) {
+    if (programs.find((program) => program.type === type)?.managesVersion && !form.version.trim()) {
       return alert('Please enter version information.');
     }
 
@@ -94,7 +94,9 @@ export default function FileManagement() {
       setMessage('');
 
       const formData = new FormData();
-      formData.append('version', form.version.trim());
+      if (programs.find((program) => program.type === type)?.managesVersion) {
+        formData.append('version', form.version.trim());
+      }
       formData.append('file', form.file);
 
       await axios.post(`${API_URL}/files/programs/${type}/upload`, formData, {
@@ -109,7 +111,7 @@ export default function FileManagement() {
       });
 
       updateForm(type, emptyForm);
-      setMessage('Upload completed and version information was updated.');
+      setMessage(type === 'loader' ? 'Upload completed and version information was updated.' : 'Upload completed.');
       await fetchPrograms();
     } catch (err) {
       if (!handleAuthError(err)) {
@@ -149,7 +151,7 @@ export default function FileManagement() {
           <button
             type="button"
             onClick={() => handleDownload(program.type)}
-            disabled={!current}
+            disabled={program.type === 'loader' && !current}
             className="px-4 py-2 font-semibold text-white bg-blue-600 rounded hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Download
@@ -157,10 +159,17 @@ export default function FileManagement() {
         </div>
 
         <dl className="grid gap-4 p-4 mb-6 bg-gray-50 rounded md:grid-cols-4">
-          <div>
-            <dt className="text-xs font-bold uppercase text-gray-500">Current Version</dt>
-            <dd className="mt-1 text-lg font-semibold text-gray-800">{current?.version || '-'}</dd>
-          </div>
+          {program.managesVersion ? (
+            <div>
+              <dt className="text-xs font-bold uppercase text-gray-500">Current Version</dt>
+              <dd className="mt-1 text-lg font-semibold text-gray-800">{current?.version || '-'}</dd>
+            </div>
+          ) : (
+            <div>
+              <dt className="text-xs font-bold uppercase text-gray-500">Version</dt>
+              <dd className="mt-1 text-lg font-semibold text-gray-800">Not managed</dd>
+            </div>
+          )}
           <div>
             <dt className="text-xs font-bold uppercase text-gray-500">File Size</dt>
             <dd className="mt-1 text-lg font-semibold text-gray-800">{formatBytes(current?.size)}</dd>
@@ -178,16 +187,18 @@ export default function FileManagement() {
         </dl>
 
         <div className="grid gap-4 md:grid-cols-[180px_1fr_auto]">
-          <div>
-            <label className="block mb-2 text-sm font-bold text-gray-700">Version</label>
-            <input
-              className="w-full p-3 border rounded"
-              placeholder="1.0.0"
-              value={form.version}
-              disabled={isUploading}
-              onChange={(e) => updateForm(program.type, { version: e.target.value })}
-            />
-          </div>
+          {program.managesVersion && (
+            <div>
+              <label className="block mb-2 text-sm font-bold text-gray-700">Version</label>
+              <input
+                className="w-full p-3 border rounded"
+                placeholder="1.0.0"
+                value={form.version}
+                disabled={isUploading}
+                onChange={(e) => updateForm(program.type, { version: e.target.value })}
+              />
+            </div>
+          )}
 
           <div>
             <label className="block mb-2 text-sm font-bold text-gray-700">Zip File</label>
