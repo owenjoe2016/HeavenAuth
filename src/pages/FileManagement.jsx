@@ -71,8 +71,9 @@ export default function FileManagement() {
 
   const handleUpload = async (type) => {
     const form = forms[type] || emptyForm;
+    const managesVersion = type === 'loader';
 
-    if (programs.find((program) => program.type === type)?.managesVersion && !form.version.trim()) {
+    if (managesVersion && !form.version.trim()) {
       return alert('Please enter version information.');
     }
 
@@ -94,7 +95,7 @@ export default function FileManagement() {
       setMessage('');
 
       const formData = new FormData();
-      if (programs.find((program) => program.type === type)?.managesVersion) {
+      if (managesVersion) {
         formData.append('version', form.version.trim());
       }
       formData.append('file', form.file);
@@ -111,7 +112,7 @@ export default function FileManagement() {
       });
 
       updateForm(type, emptyForm);
-      setMessage(programs.find((program) => program.type === type)?.managesVersion
+      setMessage(managesVersion
         ? 'Upload completed and version information was updated.'
         : 'Upload completed.');
       await fetchPrograms();
@@ -140,6 +141,7 @@ export default function FileManagement() {
     const form = forms[program.type] || emptyForm;
     const isUploading = Boolean(uploading[program.type]);
     const currentProgress = progress[program.type] || 0;
+    const managesVersion = program.type === 'loader';
 
     return (
       <section key={program.type} className="p-6 bg-white rounded-lg shadow">
@@ -161,15 +163,15 @@ export default function FileManagement() {
         </div>
 
         <dl className="grid gap-4 p-4 mb-6 bg-gray-50 rounded md:grid-cols-4">
-          {program.managesVersion ? (
+          {managesVersion ? (
             <div>
               <dt className="text-xs font-bold uppercase text-gray-500">Current Version</dt>
               <dd className="mt-1 text-lg font-semibold text-gray-800">{current?.version || '-'}</dd>
             </div>
           ) : (
             <div>
-              <dt className="text-xs font-bold uppercase text-gray-500">Version</dt>
-              <dd className="mt-1 text-lg font-semibold text-gray-800">Not managed</dd>
+              <dt className="text-xs font-bold uppercase text-gray-500">Program</dt>
+              <dd className="mt-1 text-lg font-semibold text-gray-800">Main package</dd>
             </div>
           )}
           <div>
@@ -189,7 +191,7 @@ export default function FileManagement() {
         </dl>
 
         <div className="grid gap-4 md:grid-cols-[180px_1fr_auto]">
-          {program.managesVersion && (
+          {managesVersion && (
             <div>
               <label className="block mb-2 text-sm font-bold text-gray-700">Version</label>
               <input
