@@ -7,12 +7,14 @@ import GameManagement from './pages/GameManagement';
 import Statistics from './pages/Statistics';
 import KeyHistory from './pages/KeyHistory';
 import FileManagement from './pages/FileManagement';
+import PublicDownload from './pages/PublicDownload';
 
 function App() {
   return (
     <Router>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/download" element={<PublicDownload />} />
         <Route path="/system" element={<SystemManagement />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/games" element={<ProtectedRoute><GameManagement /></ProtectedRoute>} />
