@@ -15,6 +15,7 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/download" element={<PublicDownload />} />
+        <Route path="/download/ark" element={<PublicDownload game="ARK" />} />
         <Route path="/system" element={<SystemManagement />} />
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/games" element={<ProtectedRoute><GameManagement /></ProtectedRoute>} />
