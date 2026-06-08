@@ -211,7 +211,7 @@ export default function FileManagement() {
           ) : (
             <div>
               <dt className="text-xs font-bold uppercase text-gray-500">Program</dt>
-              <dd className="mt-1 text-lg font-semibold text-gray-800">Main package</dd>
+              <dd className="mt-1 text-lg font-semibold text-gray-800">Updater package</dd>
             </div>
           )}
           <div>

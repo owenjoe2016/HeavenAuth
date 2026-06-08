@@ -34,7 +34,7 @@ export default function PublicDownload() {
     <div className="flex items-center justify-center min-h-screen p-6 bg-gray-100">
       <div className="w-full max-w-2xl p-8 bg-white rounded-lg shadow-lg">
         <div className="mb-8 text-center">
-          <h1 className="mb-3 text-3xl font-bold text-gray-800">Main Program Download</h1>
+          <h1 className="mb-3 text-3xl font-bold text-gray-800">Updater Download</h1>
           <p className="text-sm text-gray-500">Choose a registered game package.</p>
         </div>
 
@@ -52,7 +52,7 @@ export default function PublicDownload() {
 
         {!isLoading && !message && programs.length === 0 && (
           <div className="p-6 text-sm font-semibold text-center text-gray-500 bg-gray-50 rounded">
-            No public main programs are registered.
+            No public updaters are registered.
           </div>
         )}
 
@@ -68,7 +68,7 @@ export default function PublicDownload() {
                 <span>
                   <span className="block text-xl font-bold text-white">{program.gameName}</span>
                   <span className="block mt-1 text-xs font-semibold text-blue-100">
-                    {program.updatedAt ? `Updated ${new Date(program.updatedAt).toLocaleDateString()}` : 'Main program'}
+                    {program.updatedAt ? `Updated ${new Date(program.updatedAt).toLocaleDateString()}` : 'Updater'}
                   </span>
                 </span>
                 <span className="px-4 py-2 text-sm font-bold text-blue-700 bg-white rounded">
